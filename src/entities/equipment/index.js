@@ -2,6 +2,7 @@ export {
   fetchRooms,
   fetchRoomEquipment,
   fetchEquipmentByCode,
+  uploadEquipmentImage,
   searchEquipment,
   updateEquipmentStatus,
   batchUpdateEquipmentStatus,

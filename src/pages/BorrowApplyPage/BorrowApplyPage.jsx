@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Alert, App, Button, Card, Form, Input, Radio, Result, Space, Spin, Typography } from 'antd'
+import { Alert, App, Button, Card, Form, Image, Input, Radio, Result, Space, Spin, Typography } from 'antd'
 import { AllowedBorrowTypeTag } from 'components/borrow-catalog'
 import { fetchBorrowEquipmentDetail, submitBorrowApplication } from 'entities/borrow'
 import { useAuthStore, isStudentUser } from 'entities/auth'
@@ -109,6 +109,13 @@ export const BorrowApplyPage = () => {
       </div>
 
       <Card title={`${detail?.assetCode} · ${detail?.name}`} style={{ marginBottom: 16 }}>
+        {detail?.imageUrl ? (
+          <Image
+            src={detail.imageUrl}
+            alt={`${detail.name || detail.assetCode}设备图片`}
+            style={{ display: 'block', maxWidth: '100%', maxHeight: 280, objectFit: 'contain', marginBottom: 12, borderRadius: 8 }}
+          />
+        ) : null}
         <Space size={[4, 4]} wrap>
           <Text type="secondary">{detail?.roomCode || '-'}</Text>
           <AllowedBorrowTypeTag allowedBorrowTypes={detail?.allowedBorrowTypes} />

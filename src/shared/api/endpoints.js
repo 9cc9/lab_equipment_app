@@ -26,6 +26,7 @@ export const API_ENDPOINTS = {
   },
   EQUIPMENT: {
     BY_CODE: (assetCode) => `/equipment/by-code/${encodeURIComponent(assetCode)}.json`,
+    IMAGE: (assetCode) => `/equipment/by-code/${encodeURIComponent(assetCode)}/image.json`,
     SEARCH: (keyword) => `/equipment/search.json?keyword=${encodeURIComponent(keyword)}`,
     UPDATE_STATUS: (assetCode) => `/equipment/by-code/${encodeURIComponent(assetCode)}/update-status.json`,
     BATCH_UPDATE_STATUS: '/equipment/batch-update-status.json',

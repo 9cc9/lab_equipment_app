@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Button, List, Space, Tag } from 'antd'
+import { Button, Image, List, Space, Tag } from 'antd'
 import { AllowedBorrowTypeTag } from './AllowedBorrowTypeTag'
 import { ROUTES } from 'shared/constants/routes'
 
@@ -20,6 +20,7 @@ export const BorrowCatalogList = ({ loading, list, emptyText, showApplyAction = 
           ] : undefined}
         >
           <List.Item.Meta
+            avatar={item.imageUrl ? <Image src={item.imageUrl} alt={`${item.name}设备图片`} width={64} height={64} style={{ objectFit: 'cover', borderRadius: 8 }} preview /> : null}
             title={`${item.assetCode} · ${item.name}`}
             description={
               <Space size={[4, 4]} wrap>

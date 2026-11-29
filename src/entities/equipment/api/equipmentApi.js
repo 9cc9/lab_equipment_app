@@ -21,6 +21,12 @@ export const fetchRoomEquipment = (roomCode, { keyword, usageStatus, sortOrder, 
 export const fetchEquipmentByCode = (assetCode) =>
   apiClient.get(API_ENDPOINTS.EQUIPMENT.BY_CODE(assetCode))
 
+export const uploadEquipmentImage = (assetCode, file) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  return apiClient.post(API_ENDPOINTS.EQUIPMENT.IMAGE(assetCode), formData)
+}
+
 export const searchEquipment = (keyword) =>
   apiClient.get(API_ENDPOINTS.EQUIPMENT.SEARCH(keyword))
 

@@ -7,6 +7,7 @@ import {
   Empty,
   Form,
   Input,
+  Image,
   Select,
   Space,
   Spin,
@@ -15,11 +16,12 @@ import {
   Typography,
   message,
 } from 'antd'
-import { ArrowLeftOutlined, SaveOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, CameraOutlined, SaveOutlined, UploadOutlined } from '@ant-design/icons'
 import {
   fetchEquipmentByCode,
   fetchEquipmentChanges,
   fetchRooms,
+  uploadEquipmentImage,
   updateEquipmentStatus,
 } from 'entities/equipment'
 import { returnBorrowApplication, updateEquipmentBorrow } from 'entities/borrow'
@@ -40,6 +42,7 @@ export const EquipmentDetailPage = () => {
   const [rooms, setRooms] = useState([])
   const [changes, setChanges] = useState([])
   const [borrowSaving, setBorrowSaving] = useState(false)
+  const [imageUploading, setImageUploading] = useState(false)
   const [borrowForm] = Form.useForm()
   const isAdmin = isAdminUser(useAuthStore((s) => s.user))
 
@@ -96,6 +99,31 @@ export const EquipmentDetailPage = () => {
       message.error(error.message || '更新失败')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const onUploadImage = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      message.error('请选择图片文件')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      message.error('图片大小不能超过 5MB')
+      return
+    }
+    setImageUploading(true)
+    try {
+      await uploadEquipmentImage(assetCode, file)
+      const updated = await fetchEquipmentByCode(assetCode)
+      setEquipment(updated)
+      message.success('设备图片已更新')
+    } catch (error) {
+      message.error(error.message || '图片上传失败')
+    } finally {
+      setImageUploading(false)
     }
   }
 
@@ -178,6 +206,50 @@ export const EquipmentDetailPage = () => {
       </div>
 
       <Card title="设备信息" style={{ marginBottom: 16 }}>
+        {equipment.imageUrl ? (
+          <div style={{ marginBottom: 16 }}>
+            <Image
+              src={equipment.imageUrl}
+              alt={`${equipment.name || equipment.assetCode}设备图片`}
+              style={{ maxWidth: '100%', maxHeight: 320, objectFit: 'contain', borderRadius: 8 }}
+            />
+          </div>
+        ) : (
+          <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>暂无设备图片</Text>
+        )}
+        {isAdmin && (
+          <Space style={{ marginBottom: 16 }} wrap>
+            <Button
+              icon={<CameraOutlined />}
+              loading={imageUploading}
+              onClick={() => document.getElementById('equipment-image-camera')?.click()}
+            >
+              拍照上传
+            </Button>
+            <Button
+              icon={<UploadOutlined />}
+              loading={imageUploading}
+              onClick={() => document.getElementById('equipment-image-file')?.click()}
+            >
+              从相册选择
+            </Button>
+            <input
+              id="equipment-image-camera"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={onUploadImage}
+              hidden
+            />
+            <input
+              id="equipment-image-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={onUploadImage}
+              hidden
+            />
+          </Space>
+        )}
         <Descriptions column={1} bordered size="small">
           <Descriptions.Item label="名称">{equipment.name}</Descriptions.Item>
           <Descriptions.Item label="品牌">{equipment.brand || '-'}</Descriptions.Item>
